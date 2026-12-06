@@ -179,7 +179,21 @@ section{scroll-margin-top:76px;background:linear-gradient(125deg,#0a110c,#080b0a
 @media(max-width:1100px){.hero-inner{grid-template-columns:1fr 210px;gap:24px}.hero-service-grid a{font-size:12px;padding:8px;gap:8px}.hero h1{font-size:clamp(42px,6.5vw,76px)}}
 @media(max-width:760px){.nav{position:relative;min-height:60px}.menu-toggle{display:block}.nav ul{display:none;width:100%;padding-bottom:12px}.nav ul.open{display:flex;flex-direction:column}.hero{background-size:auto 520px;background-position:65% top}.hero:before{background:linear-gradient(0deg,#080b0a 0%,#080b0a 45%,transparent 80%),linear-gradient(90deg,#080b0a90,transparent)}.hero-inner{min-height:0;display:flex;flex-direction:column;padding:280px 5% 0;gap:22px}.hero-copy{align-self:stretch}.hero h1{font-size:clamp(32px,8vw,58px)}.status{align-self:stretch;display:block}.hero-services{align-self:stretch;padding:12px}.hero-service-grid{grid-template-columns:1fr}.hero-service-grid a{border-right:0;border-bottom:1px solid var(--line);padding:12px 0}.build{align-self:stretch}.hero-bottom{font-size:11px}.hero .lead{margin:16px 0 22px}.cta .btn{padding:0 12px;font-size:12px}.wrap{padding:0 18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
+
+/* KHALUS.OS boot sequence */
+html.booting .hero{animation:boot-background 1.2s ease-out both}
+html.booting .hero-copy .prompt{animation:boot-reveal .55s .7s both}
+html.booting .hero-copy .lead{animation:boot-reveal .65s 2.75s both}
+html.booting .hero-copy .cta{animation:boot-reveal .65s 3.1s both}
+html.booting .status{animation:boot-reveal .7s 3.25s both}
+html.booting .hero-services{animation:boot-reveal .7s 3.45s both}
+html.booting .build{animation:boot-reveal .7s 3.65s both}
+html.booting .hero-bottom{animation:boot-reveal .55s 3.85s both}
+@keyframes boot-background{from{opacity:0;filter:brightness(.35)}to{opacity:1;filter:brightness(1)}}
+@keyframes boot-reveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.reveal-in{animation:boot-reveal .65s ease-out both}
+@media(prefers-reduced-motion:reduce){html.booting .hero,html.booting .hero-copy *,html.booting .status,html.booting .hero-services,html.booting .build,html.booting .hero-bottom,.reveal-in{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+.hero h1>.name-first{color:var(--text);min-height:1.08em}.hero h1>.name-last{min-height:1.08em}</style>
 </head>
 <body>
 
@@ -192,7 +206,7 @@ section{scroll-margin-top:76px;background:linear-gradient(125deg,#0a110c,#080b0a
 <div class="hero">
   <div class="hero-inner">
     <div class="hero-copy"><p class="prompt">// Creative Developer</p>
-    <h1>OLEKSANDR <span>KHALUS<span class="cursor" aria-hidden="true"></span></span></h1>
+    <h1 aria-label="Oleksandr Khalus"><span class="name-first" aria-hidden="true">OLEKSANDR</span><span class="name-last" aria-hidden="true">KHALUS<span class="cursor" aria-hidden="true"></span></span></h1>
     <p class="lead">Building <em>digital</em> experiences<br>&amp; <em>intelligent</em> solutions.</p>
     <div class="cta"><a class="btn btn-primary" href="#portfolio">&gt; Explore my work</a><a class="btn btn-ghost" href="#contact">Start a project ↗</a></div>
     </div>
@@ -549,6 +563,21 @@ section{scroll-margin-top:76px;background:linear-gradient(125deg,#0a110c,#080b0a
 
 <script>
   (function () {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const first=document.querySelector('.name-first'),last=document.querySelector('.name-last'),cursor=last.querySelector('.cursor');
+      document.documentElement.classList.add('booting');
+      first.textContent='';last.textContent='';last.append(cursor);
+      let i=0;const given='OLEKSANDR',family='KHALUS';
+      setTimeout(function type(){
+        if(i<given.length){first.textContent=given.slice(0,++i);setTimeout(type,75);}
+        else if(i<given.length+family.length){i++;last.firstChild===cursor?last.insertBefore(document.createTextNode(family.slice(0,i-given.length)),cursor):last.firstChild.textContent=family.slice(0,i-given.length);setTimeout(type,90);}
+      },1000);
+      setTimeout(()=>document.documentElement.classList.remove('booting'),4550);
+      if ('IntersectionObserver' in window){
+        const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal-in');observer.unobserve(e.target);}}),{threshold:.12});
+        document.querySelectorAll('section .card,section .proj,section .steps li,section .why div').forEach(el=>observer.observe(el));
+      }
+    }
     const toggle = document.querySelector('.menu-toggle'), nav = document.querySelector('#main-nav');
     toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});
     nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}));
